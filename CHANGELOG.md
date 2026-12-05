@@ -3,6 +3,16 @@
 Each release's notes as they were written then; numbers are from that release's build and date. Current numbers are in the
 [README](README.md), older comparison tables in [docs/results.md](docs/results.md).
 
+## v0.5.3 (2026-12-05)
+
+- **Long prompts up to 3× faster when the model is much bigger than RAM.** The prompt goes through the model one layer at a time
+  (each expert read about once per prompt instead of once per batch), turned on automatically only when the experts outside
+  VRAM exceed the RAM. Qwen3.8 IQ3_S on a 16 GB card with 32 GB, 15.7k tokens: 51 → 19–30 s (6k: 12–17 s), Strata v0.2.22 47 s
+  the same day; DeepSeek-V4.1 IQ2_XS on 64 GB: 199 → 61 s (6k: 77 → 54 s); on an RX 7900 XTX with 64 GB, 6k: 134 → 88 s.
+  Output is the same as before. In that mode 1 GiB more RAM is kept free (decode on the 32 GB row ~3% lower: 46–49 tok/s).
+- Top-k on CUDA and ROCm gives the same result on every run when scores tie (it picked tied elements in thread arrival order;
+  the sparse-attention indexers of Qwen3.8 and DeepSeek-V4.1 then selected different keys from run to run).
+
 ## v0.5.2 (2026-11-27)
 
 - **The split tuner is steadier.** It compares the settings side by side many times and moves only when one is clearly
